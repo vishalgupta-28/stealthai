@@ -1,6 +1,5 @@
 "use client";
 
-import { FormEvent, useState } from "react";
 import CommandBar from "./CommandBar";
 import ResponseStream from "./ResponseStream";
 import StatusBar from "./StatusBar";
@@ -8,8 +7,8 @@ import StatusBar from "./StatusBar";
 type Props = {
   response: string;
   status: "idle" | "listening" | "auto_triggered" | "thinking" | "streaming";
-  onCapture: () => void;
-  onToggleContinuous: () => void;
+  onCaptureAction: () => void;
+  onToggleContinuousAction: () => void;
   continuousMode: boolean;
   streamCycle: number;
   hotkeys: {
@@ -17,44 +16,30 @@ type Props = {
     toggleVisibility: string;
     openHistory: string;
   };
-  onDocUpload: (file: File) => Promise<void>;
 };
 
 export default function OverlayPanel({
   response,
   status,
-  onCapture,
-  onToggleContinuous,
+  onCaptureAction,
+  onToggleContinuousAction,
   continuousMode,
   streamCycle,
   hotkeys,
-  onDocUpload,
 }: Props) {
-  const [uploading, setUploading] = useState(false);
-
-  async function handleUpload(event: FormEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    await onDocUpload(file);
-    setUploading(false);
-  }
-
   return (
-    <div className="glass-panel">
+    <div className="pointer-events-auto w-[400px] overflow-y-auto rounded-2xl border border-white/10 bg-[rgba(10,10,15,0.82)] p-4 text-[13px] leading-6 text-zinc-200 shadow-[0_8px_32px_rgba(0,0,0,0.6)] backdrop-blur-[20px]">
       <StatusBar status={status} />
       <ResponseStream text={response} status={status} streamCycle={streamCycle} />
-      <div className="upload-row">
-        <input type="file" accept=".pdf,.doc,.docx" onInput={handleUpload} />
-        <span>{uploading ? "Indexing..." : "Upload docs for RAG"}</span>
-      </div>
       <CommandBar
-        onCapture={onCapture}
-        onToggleContinuous={onToggleContinuous}
+        onCapture={onCaptureAction}
+        onToggleContinuous={onToggleContinuousAction}
         continuousMode={continuousMode}
         hotkeys={hotkeys}
       />
-      <div className="hotkey-hint">Ctrl+Shift+A Capture | Ctrl+Shift+Space Toggle</div>
+      <div className="mt-3 text-xs text-zinc-400">
+        Ctrl+Shift+A Capture | Ctrl+Shift+Space Toggle
+      </div>
     </div>
   );
 }
